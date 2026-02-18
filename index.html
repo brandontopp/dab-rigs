@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your E-Rig + Concentrate Match</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+.quiz-wrap {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  box-sizing: border-box;
+}
+.quiz-header {
+  background: #1B3A2F;
+  color: #fff;
+  border-radius: 12px 12px 0 0;
+  padding: 28px 28px 22px;
+  text-align: center;
+}
+.quiz-header h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.quiz-header p {
+  margin: 0;
+  font-size: 14px;
+  color: #b8cfc4;
+  font-weight: 400;
+}
+.quiz-body {
+  background: #fff;
+  border: 2px solid #1B3A2F;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  padding: 24px 28px 28px;
+}
+.quiz-progress {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.quiz-progress-dot {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: #dce8e1;
+  transition: background 0.3s;
+}
+.quiz-progress-dot.active {
+  background: #1B3A2F;
+}
+.quiz-question {
+  font-size: 17px;
+  font-weight: 600;
+  color: #1B3A2F;
+  margin: 0 0 16px;
+  line-height: 1.4;
+}
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #f5f8f6;
+  border: 2px solid #dce8e1;
+  border-radius: 12px;
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.quiz-option:hover {
+  border-color: #1B3A2F;
+  background: #eef3f0;
+}
+.quiz-option:active {
+  transform: scale(0.98);
+}
+.quiz-option-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 10px;
+}
+.quiz-option-text {
+  font-size: 15px;
+  font-weight: 500;
+  color: #1B3A2F;
+  line-height: 1.3;
+}
+.quiz-option-sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: #5a7a6a;
+  margin-top: 2px;
+}
+
+/* Result card */
+.result-card {
+  text-align: center;
+}
+.result-label {
+  display: inline-block;
+  background: #eef3f0;
+  color: #1B3A2F;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 5px 14px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+}
+.result-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1B3A2F;
+  margin: 0 0 6px;
+  line-height: 1.3;
+}
+.result-device {
+  font-size: 14px;
+  color: #5a7a6a;
+  margin: 0 0 18px;
+}
+.result-divider {
+  border: none;
+  border-top: 1px solid #e2ebe6;
+  margin: 0 0 18px;
+}
+.result-pair-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #5a7a6a;
+  margin: 0 0 6px;
+}
+.result-product {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1B3A2F;
+  margin: 0 0 4px;
+}
+.result-price {
+  font-size: 14px;
+  color: #5a7a6a;
+  margin: 0 0 18px;
+}
+.result-cta {
+  display: inline-block;
+  background: #1B3A2F;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 13px 32px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.result-cta:hover {
+  background: #264a3c;
+}
+.result-cta:active {
+  transform: scale(0.97);
+}
+.quiz-restart {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #5a7a6a;
+  cursor: pointer;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  font-family: inherit;
+  padding: 0;
+}
+.quiz-restart:hover {
+  color: #1B3A2F;
+}
+
+/* Fade transition */
+.quiz-fade {
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  .quiz-wrap { padding: 16px 12px; }
+  .quiz-header { padding: 22px 20px 18px; }
+  .quiz-header h2 { font-size: 19px; }
+  .quiz-body { padding: 20px 20px 24px; }
+  .quiz-option { padding: 12px 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="quiz-wrap">
+  <div class="quiz-header">
+    <h2>Find Your E-Rig + Concentrate Match</h2>
+    <p>Three quick questions. One perfect pairing.</p>
+  </div>
+  <div class="quiz-body" id="quizBody"></div>
+</div>
+
+<script>
+(function() {
+  var questions = [
+    {
+      q: "How often do you dab?",
+      opts: [
+        { icon: "🔥", text: "Every day or close to it", sub: "", val: "daily" },
+        { icon: "✌️", text: "A few times a week", sub: "", val: "regular" },
+        { icon: "🌿", text: "Once a week or less", sub: "", val: "occasional" },
+        { icon: "👀", text: "Haven't tried yet", sub: "", val: "newbie" }
+      ]
+    },
+    {
+      q: "What's your device budget?",
+      opts: [
+        { icon: "💵", text: "Under $100", sub: "Just getting started", val: "budget" },
+        { icon: "💰", text: "$100 to $200", sub: "Best value range", val: "mid" },
+        { icon: "💎", text: "$200+", sub: "Go big", val: "premium" }
+      ]
+    },
+    {
+      q: "What matters most to you?",
+      opts: [
+        { icon: "🍋", text: "Flavor above everything", sub: "", val: "flavor" },
+        { icon: "☁️", text: "Thick clouds", sub: "", val: "clouds" },
+        { icon: "🎒", text: "Portability", sub: "", val: "portable" },
+        { icon: "👍", text: "Keep it simple", sub: "", val: "simple" }
+      ]
+    }
+  ];
+
+  var results = {
+    "budget-simple":    { tier: "Budget Pick", device: "Crossing Core 2.1 ($125)", product: "THCa Tropical Storm Dab Badder", price: "$45 for 1g", url: "https://mood.com/product/thca-tropical-storm-dab-badder", note: "Whipped texture that's forgiving for first-timers" },
+    "budget-flavor":    { tier: "Budget Pick", device: "Crossing Core 2.1 ($125)", product: "THCa Ice Queen Dab Badder", price: "$49 for 1g", url: "https://mood.com/product/thca-ice-queen-dab-badder", note: "Terpene-rich at lower temps, even on a budget device" },
+    "budget-clouds":    { tier: "Budget Pick", device: "Crossing Tug 2.0 ($99)", product: "THCa Diamonds", price: "$55 for 1g", url: "https://mood.com/product/thca-diamonds", note: "97.85% THCa for potent vapor production" },
+    "budget-portable":  { tier: "Budget Pick", device: "Yocan iCan ($30)", product: "Kief", price: "From $20", url: "https://mood.com/product/kief", note: "Lightweight setup you can test without commitment" },
+    "mid-simple":       { tier: "Mid-Range Sweet Spot", device: "Utillian 8 V2 ($171)", product: "THCa Tropical Storm Dab Badder", price: "$45 for 1g", url: "https://mood.com/product/thca-tropical-storm-dab-badder", note: "One-button device meets easy-loading badder" },
+    "mid-flavor":       { tier: "Mid-Range Sweet Spot", device: "Utillian 8 V2 ($171)", product: "THCa Ice Queen Dab Badder", price: "$49 for 1g", url: "https://mood.com/product/thca-ice-queen-dab-badder", note: "Ceramic chamber + creative, terpene-forward badder" },
+    "mid-clouds":       { tier: "Mid-Range Sweet Spot", device: "Bomb Aerix ($189)", product: "THCa Diamonds", price: "$55 for 1g", url: "https://mood.com/product/thca-diamonds", note: "97.85% THCa paired with 360° sidewall heating" },
+    "mid-portable":     { tier: "Mid-Range Sweet Spot", device: "Focus V Carta Sport ($189)", product: "Caribbean Dream Hash", price: "From $27 for 1g", url: "https://mood.com/product/caribbean-dream-hash", note: "Rugged travel case + easy-to-handle hash" },
+    "premium-simple":   { tier: "Premium Setup", device: "Dr. Dabber Switch 2 ($420)", product: "Classic Hash", price: "From $31 for 1g", url: "https://mood.com/product/classic-hash", note: "Zero atomizer replacements, zero fuss" },
+    "premium-flavor":   { tier: "Premium Setup", device: "Puffco Peak Pro ($420)", product: "Afghan Hash", price: "$28 for 1g", url: "https://mood.com/product/afghan-hash", note: "App-controlled temps to dial in exact flavor" },
+    "premium-clouds":   { tier: "Premium Setup", device: "Dr. Dabber Switch 2 ($420)", product: "THCa Diamonds", price: "$55 for 1g", url: "https://mood.com/product/thca-diamonds", note: "Induction heating + 97.85% THCa for massive clouds" },
+    "premium-portable": { tier: "Premium Setup", device: "Focus V Carta Sport ($189)", product: "Caribbean Dream Hash", price: "From $27 for 1g", url: "https://mood.com/product/caribbean-dream-hash", note: "Best travel device paired with portable-friendly hash" }
+  };
+
+  var answers = [];
+  var body = document.getElementById("quizBody");
+
+  function render(step) {
+    if (step < questions.length) {
+      renderQuestion(step);
+    } else {
+      renderResult();
+    }
+  }
+
+  function renderQuestion(idx) {
+    var q = questions[idx];
+    var dots = "";
+    for (var d = 0; d < questions.length; d++) {
+      dots += '<div class="quiz-progress-dot' + (d <= idx ? " active" : "") + '"></div>';
+    }
+    var html = '<div class="quiz-fade">';
+    html += '<div class="quiz-progress">' + dots + '</div>';
+    html += '<div class="quiz-question">' + q.q + '</div>';
+    html += '<div class="quiz-options">';
+    for (var i = 0; i < q.opts.length; i++) {
+      var o = q.opts[i];
+      html += '<div class="quiz-option" data-val="' + o.val + '" tabindex="0" role="button">';
+      html += '<div class="quiz-option-icon">' + o.icon + '</div>';
+      html += '<div><div class="quiz-option-text">' + o.text + '</div>';
+      if (o.sub) html += '<div class="quiz-option-sub">' + o.sub + '</div>';
+      html += '</div></div>';
+    }
+    html += '</div></div>';
+    body.innerHTML = html;
+
+    var opts = body.querySelectorAll(".quiz-option");
+    for (var j = 0; j < opts.length; j++) {
+      (function(el) {
+        el.addEventListener("click", function() {
+          answers.push(el.getAttribute("data-val"));
+          render(idx + 1);
+        });
+      })(opts[j]);
+    }
+  }
+
+  function renderResult() {
+    var freq = answers[0];
+    var budget = answers[1];
+    var priority = answers[2];
+
+    // Budget logic: newbies and occasional -> nudge budget, daily -> nudge up
+    var tier = budget;
+    if (tier === "budget" && freq === "daily") tier = "mid";
+    if (tier === "premium" && (freq === "newbie" || freq === "occasional")) tier = "mid";
+
+    var key = tier + "-" + priority;
+    var r = results[key] || results["mid-simple"];
+
+    var dots = "";
+    for (var d = 0; d < questions.length; d++) {
+      dots += '<div class="quiz-progress-dot active"></div>';
+    }
+
+    var html = '<div class="quiz-fade result-card">';
+    html += '<div class="quiz-progress">' + dots + '</div>';
+    html += '<div class="result-label">Your Match</div>';
+    html += '<div class="result-title">' + r.tier + '</div>';
+    html += '<div class="result-device">Device: ' + r.device + '</div>';
+    html += '<hr class="result-divider">';
+    html += '<div class="result-pair-label">Pair it with</div>';
+    html += '<div class="result-product">' + r.product + '</div>';
+    html += '<div class="result-price">' + r.price + '</div>';
+    html += '<div style="font-size:13px;color:#5a7a6a;margin-bottom:18px;line-height:1.4;">' + r.note + '</div>';
+    html += '<a class="result-cta" href="' + r.url + '" target="_blank" rel="noopener">Shop ' + r.product + '</a>';
+    html += '<br><button class="quiz-restart" id="restartBtn">Retake quiz</button>';
+    html += '</div>';
+    body.innerHTML = html;
+
+    document.getElementById("restartBtn").addEventListener("click", function() {
+      answers = [];
+      render(0);
+    });
+  }
+
+  render(0);
+})();
+</script>
+
+</body>
+</html>
